@@ -1,6 +1,7 @@
-#include "fixed_point.hpp"
-
 #include <cmath>
+#include <string>
+
+#include "fixed_point.hpp"
 
 uint64_t roundNumber(uint64_t number, int cnt_to_round, Rounding rounding,
                      bool negative) {
