@@ -385,27 +385,35 @@ std::unique_ptr<IFloatingPoing> SinglePrecision::operator-(
 std::unique_ptr<IFloatingPoing> SinglePrecision::operator*(
     const IFloatingPoing& other) const {
     const SinglePrecision& oth = dynamic_cast<const SinglePrecision&>(other);
+    bool first_zero = (raw_exp == 0 && raw_mant == 0);
+    bool oth_zero   = (oth.raw_exp == 0 && oth.raw_mant == 0);
     if (isNan()) {
-        uint32_t res = num_ | (1 << 22);
+        uint32_t res = num_ | (1u << 22);
         return std::make_unique<SinglePrecision>(res, rounding_);
     }
     if (oth.isNan()) {
-        uint32_t res = oth.num_ | (1 << 22);
+        uint32_t res = oth.num_ | (1u << 22);
         return std::make_unique<SinglePrecision>(res, rounding_);
-    }
-    if (raw_exp == 0 && raw_mant == 0 ||
-        oth.raw_exp == 0 && oth.raw_mant == 0) {
-        uint32_t res_sign = sign ^ oth.sign;
-        return std::make_unique<SinglePrecision>(res_sign << 31, rounding_);
     }
     if (isInf() && oth.isInf()) {
         return std::make_unique<SinglePrecision>(0x7F800001, rounding_);
     }
+    if ((isInf() && oth_zero) || (oth.isInf() && first_zero)) {
+        return std::make_unique<SinglePrecision>(0x7F800001, rounding_);
+    }
     if (isInf()) {
-        return std::make_unique<SinglePrecision>(*this);
+        uint32_t s = sign ^ oth.sign;
+        return std::make_unique<SinglePrecision>((s << 31) | 0x7F800000,
+                                                 rounding_);
     }
     if (oth.isInf()) {
-        return std::make_unique<SinglePrecision>(oth);
+        uint32_t s = sign ^ oth.sign;
+        return std::make_unique<SinglePrecision>((s << 31) | 0x7F800000,
+                                                 rounding_);
+    }
+    if (first_zero || oth_zero) {
+        uint32_t res_sign = sign ^ oth.sign;
+        return std::make_unique<SinglePrecision>(res_sign << 31, rounding_);
     }
     processExpMant();
     oth.processExpMant();

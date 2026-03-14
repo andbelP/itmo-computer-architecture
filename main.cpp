@@ -215,12 +215,12 @@ int main(int argc, char** argv) {
             CHECK_EXPECTED(second_operand);
 
             auto third_expected = parseHexNum(toLower(argv[6]));
-            CHECK_EXPECTED(second_expected);
+            CHECK_EXPECTED(third_expected);
 
             auto third_operand = float_fabric.createFloat(
                 format_expected.value(), third_expected.value(),
                 rounding_expected.value());
-            CHECK_EXPECTED(second_operand);
+            CHECK_EXPECTED(third_operand);
 
             auto result_expected = executeOperation(
                 op_expected.value(), *(first_operand.value()),

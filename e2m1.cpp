@@ -37,5 +37,8 @@ std::string E2M1::getNormalizedValue() const {
 
 std::string E2M1::getHexValue() const {
     auto hx = toHex(num_);
+    while (hx.length() < 2) {
+        hx = "0" + hx;
+    }
     return "0x" + hx;
 }

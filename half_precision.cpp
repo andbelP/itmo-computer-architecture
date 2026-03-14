@@ -470,34 +470,38 @@ std::unique_ptr<IFloatingPoing> HalfPrecision::operator*(
     const HalfPrecision& oth = dynamic_cast<const HalfPrecision&>(other);
 
     if (isNan()) {
-        uint16_t res = num_ | (1 << 9);
-
+        uint16_t res = num_ | (1u << 9);
         return std::make_unique<HalfPrecision>(res, rounding_);
     }
-
     if (oth.isNan()) {
-        uint16_t res = oth.num_ | (1 << 9);
-
+        uint16_t res = oth.num_ | (1u << 9);
         return std::make_unique<HalfPrecision>(res, rounding_);
     }
 
-    if (raw_exp == 0 && raw_mant == 0 ||
-        oth.raw_exp == 0 && oth.raw_mant == 0) {
-        uint16_t res_sign = sign ^ oth.sign;
+    bool first_zero = (raw_exp == 0 && raw_mant == 0);
+    bool oth_zero   = (oth.raw_exp == 0 && oth.raw_mant == 0);
 
-        return std::make_unique<HalfPrecision>(res_sign << 15, rounding_);
-    }
 
     if (isInf() && oth.isInf()) {
         return std::make_unique<HalfPrecision>(0x7C01, rounding_);
     }
 
-    if (isInf()) {
-        return std::make_unique<HalfPrecision>(*this);
+    if ((isInf() && oth_zero) || (oth.isInf() && first_zero)) {
+        return std::make_unique<HalfPrecision>(0x7C01, rounding_);
     }
 
+    if (isInf()) {
+        uint16_t s = sign ^ oth.sign;
+        return std::make_unique<HalfPrecision>((s << 15) | 0x7C00, rounding_);
+    }
     if (oth.isInf()) {
-        return std::make_unique<HalfPrecision>(oth);
+        uint16_t s = sign ^ oth.sign;
+        return std::make_unique<HalfPrecision>((s << 15) | 0x7C00, rounding_);
+    }
+
+    if (first_zero || oth_zero) {
+        uint16_t res_sign = sign ^ oth.sign;
+        return std::make_unique<HalfPrecision>(res_sign << 15, rounding_);
     }
 
     processExpMant();
