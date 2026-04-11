@@ -559,11 +559,14 @@
       <a name="facing" val="north"/>
       <a name="label" val="mode"/>
     </comp>
-    <comp lib="0" loc="(5890,650)" name="Tunnel">
+    <comp lib="0" loc="(5970,700)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="enable"/>
     </comp>
-    <comp lib="0" loc="(5910,630)" name="Tunnel">
+    <comp lib="0" loc="(5990,630)" name="Transmission Gate">
+      <a name="width" val="64"/>
+    </comp>
+    <comp lib="0" loc="(5990,630)" name="Tunnel">
       <a name="label" val="out_dt"/>
       <a name="width" val="64"/>
     </comp>
@@ -594,10 +597,10 @@
     <comp lib="1" loc="(5430,980)" name="XOR Gate">
       <a name="width" val="32"/>
     </comp>
-    <comp lib="3" loc="(5690,700)" name="Multiplexer">
-      <a name="width" val="64"/>
+    <comp lib="1" loc="(5970,610)" name="NOT Gate">
+      <a name="facing" val="south"/>
     </comp>
-    <comp lib="3" loc="(5910,630)" name="Multiplexer">
+    <comp lib="3" loc="(5690,700)" name="Multiplexer">
       <a name="width" val="64"/>
     </comp>
     <comp loc="(1180,520)" name="round"/>
@@ -878,12 +881,18 @@
     <wire from="(570,940)" to="(600,940)"/>
     <wire from="(570,960)" to="(570,970)"/>
     <wire from="(570,970)" to="(620,970)"/>
-    <wire from="(5770,640)" to="(5770,700)"/>
-    <wire from="(5770,640)" to="(5880,640)"/>
+    <wire from="(5770,630)" to="(5770,700)"/>
+    <wire from="(5770,630)" to="(5950,630)"/>
     <wire from="(590,520)" to="(590,540)"/>
     <wire from="(590,540)" to="(650,540)"/>
+    <wire from="(5970,530)" to="(5970,580)"/>
+    <wire from="(5970,530)" to="(6090,530)"/>
+    <wire from="(5970,650)" to="(5970,670)"/>
+    <wire from="(5970,670)" to="(5970,700)"/>
+    <wire from="(5970,670)" to="(6090,670)"/>
     <wire from="(600,940)" to="(600,960)"/>
     <wire from="(600,960)" to="(660,960)"/>
+    <wire from="(6090,530)" to="(6090,670)"/>
     <wire from="(610,520)" to="(610,550)"/>
     <wire from="(610,520)" to="(650,520)"/>
     <wire from="(620,940)" to="(620,970)"/>
@@ -6087,5 +6096,154 @@
     <wire from="(830,470)" to="(830,500)"/>
     <wire from="(830,500)" to="(880,500)"/>
     <wire from="(940,520)" to="(1090,520)"/>
+  </circuit>
+  <circuit name="transmission_gate">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="transmission_gate"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="4.0"/>
+    <comp lib="0" loc="(590,490)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="src"/>
+    </comp>
+    <comp lib="0" loc="(670,430)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="nms"/>
+    </comp>
+    <comp lib="0" loc="(670,550)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="pms"/>
+    </comp>
+    <comp lib="0" loc="(700,470)" name="Transistor">
+      <a name="type" val="n"/>
+    </comp>
+    <comp lib="0" loc="(700,510)" name="Transistor">
+      <a name="selloc" val="bl"/>
+    </comp>
+    <comp lib="0" loc="(780,490)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="drain"/>
+      <a name="type" val="output"/>
+    </comp>
+    <wire from="(590,490)" to="(630,490)"/>
+    <wire from="(630,470)" to="(630,490)"/>
+    <wire from="(630,470)" to="(660,470)"/>
+    <wire from="(630,490)" to="(630,510)"/>
+    <wire from="(630,510)" to="(660,510)"/>
+    <wire from="(670,430)" to="(680,430)"/>
+    <wire from="(670,550)" to="(680,550)"/>
+    <wire from="(680,430)" to="(680,450)"/>
+    <wire from="(680,530)" to="(680,550)"/>
+    <wire from="(700,470)" to="(720,470)"/>
+    <wire from="(700,510)" to="(720,510)"/>
+    <wire from="(720,470)" to="(720,490)"/>
+    <wire from="(720,490)" to="(720,510)"/>
+    <wire from="(720,490)" to="(780,490)"/>
+  </circuit>
+  <circuit name="trans_gate2">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="trans_gate2"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="4.0"/>
+    <comp lib="0" loc="(340,570)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="0" loc="(340,570)" name="Splitter"/>
+    <comp lib="0" loc="(400,650)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="pms"/>
+    </comp>
+    <comp lib="0" loc="(420,430)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="nms"/>
+    </comp>
+    <comp lib="0" loc="(870,520)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="type" val="output"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="0" loc="(870,520)" name="Splitter">
+      <a name="facing" val="west"/>
+    </comp>
+    <comp loc="(730,450)" name="transmission_gate"/>
+    <comp loc="(730,590)" name="transmission_gate"/>
+    <wire from="(360,470)" to="(360,550)"/>
+    <wire from="(360,470)" to="(510,470)"/>
+    <wire from="(360,560)" to="(360,610)"/>
+    <wire from="(360,610)" to="(510,610)"/>
+    <wire from="(400,630)" to="(400,650)"/>
+    <wire from="(400,630)" to="(440,630)"/>
+    <wire from="(420,430)" to="(420,450)"/>
+    <wire from="(420,450)" to="(480,450)"/>
+    <wire from="(440,490)" to="(440,630)"/>
+    <wire from="(440,490)" to="(510,490)"/>
+    <wire from="(440,630)" to="(510,630)"/>
+    <wire from="(480,450)" to="(480,590)"/>
+    <wire from="(480,450)" to="(510,450)"/>
+    <wire from="(480,590)" to="(510,590)"/>
+    <wire from="(730,450)" to="(850,450)"/>
+    <wire from="(730,590)" to="(850,590)"/>
+    <wire from="(850,450)" to="(850,530)"/>
+    <wire from="(850,540)" to="(850,590)"/>
+  </circuit>
+  <circuit name="trans_gate4">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="trans_gate4"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="4.0"/>
+    <comp lib="0" loc="(340,570)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="0" loc="(340,570)" name="Splitter">
+      <a name="bit1" val="0"/>
+      <a name="bit2" val="1"/>
+      <a name="bit3" val="1"/>
+      <a name="incoming" val="4"/>
+    </comp>
+    <comp lib="0" loc="(400,650)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="pms"/>
+    </comp>
+    <comp lib="0" loc="(420,430)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="nms"/>
+    </comp>
+    <comp lib="0" loc="(870,520)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="type" val="output"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="0" loc="(870,520)" name="Splitter">
+      <a name="bit1" val="0"/>
+      <a name="bit2" val="1"/>
+      <a name="bit3" val="1"/>
+      <a name="facing" val="west"/>
+      <a name="incoming" val="4"/>
+    </comp>
+    <comp loc="(730,450)" name="trans_gate2"/>
+    <comp loc="(730,590)" name="trans_gate2"/>
+    <wire from="(360,470)" to="(360,550)"/>
+    <wire from="(360,470)" to="(510,470)"/>
+    <wire from="(360,560)" to="(360,610)"/>
+    <wire from="(360,610)" to="(510,610)"/>
+    <wire from="(400,630)" to="(400,650)"/>
+    <wire from="(400,630)" to="(440,630)"/>
+    <wire from="(420,430)" to="(420,450)"/>
+    <wire from="(420,450)" to="(480,450)"/>
+    <wire from="(440,490)" to="(440,630)"/>
+    <wire from="(440,490)" to="(510,490)"/>
+    <wire from="(440,630)" to="(510,630)"/>
+    <wire from="(480,450)" to="(480,590)"/>
+    <wire from="(480,450)" to="(510,450)"/>
+    <wire from="(480,590)" to="(510,590)"/>
+    <wire from="(730,450)" to="(850,450)"/>
+    <wire from="(730,590)" to="(850,590)"/>
+    <wire from="(850,450)" to="(850,530)"/>
+    <wire from="(850,540)" to="(850,590)"/>
   </circuit>
 </project>
