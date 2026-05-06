@@ -1,3 +1,10 @@
+`include "cpu.sv"
+`include "lrucache.sv"
+`include "bplrucache.sv"
+`include "lru.sv"
+`include "bplru.sv"
+`include "memctr.sv"
+
 module testbench;
 
 reg clk;
