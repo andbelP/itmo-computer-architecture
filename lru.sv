@@ -20,23 +20,26 @@ integer j;
 integer oldest_way_ind=0;
 integer oldest_way_age=old_array[index][0];
 
+integer curr_age;
 always @(posedge clk) begin
 
 
 
     if(reset) begin
         for(i = 0; i < `CACHE_SET_COUNT; i = i + 1)begin
-            for(j = 0; j < `CACHE_WAY; j = j + 1)begin
-                old_array[i][j] = 0;
-            end
+            old_array[i][0]=0;
+            old_array[i][1]=1;
+            old_array[i][2]=2;
+            old_array[i][3]=3;
         end
     end
     else begin
         if(update_enable) begin
+            curr_age=old_array[index][way];
             for(i = 0; i < 4; i = i + 1)begin
                 if(i == way)begin
                     old_array[index][i]=0;
-                end else begin
+                end else if(old_array[index][i]<curr_age) begin
                     old_array[index][i]=old_array[index][i]+1;
                 end
             end
