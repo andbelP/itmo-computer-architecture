@@ -20,6 +20,8 @@ module lrucache(
 `define OFFSET_LEN `ADDRESS_LEN-`INDEX_LEN-`TAG_LEN // 18-5-8 = 5
 `define CACHE_LINE_SIZE 32 // байта. т.к. для offset выделено 5 бит => размер линии кэша =32 (адреса кэш линий кратны размеру кэш линии). 
 `define CACHE_SIZE `CACHE_WAY * `CACHE_SET_COUNT * `CACHE_LINE_SIZE // очев
+`define CACHE_LINE_COUNT (`CACHE_WAY * `CACHE_SET_COUNT)
+
 
 reg [7:0] data [`CACHE_SET_COUNT-1 : 0]
              [`CACHE_WAY-1 : 0]
