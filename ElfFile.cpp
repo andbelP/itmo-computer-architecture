@@ -107,8 +107,7 @@ std::expected<void, std::string> ElfFile::ReadLabels(std::ifstream& file) {
 
     for (int i = 0; i < symbols.size(); i++) {
         if (symbols[i].st_value >= text_section.sh_addr &&
-            symbols[i].st_value <
-                text_section.sh_addr + text_section.sh_size) {
+            symbols[i].st_value < text_section.sh_addr + text_section.sh_size) {
             std::string symb_name =
                 symtab_names_bytes.data() + symbols[i].st_name;
 
@@ -131,7 +130,7 @@ std::expected<void, std::string> ElfFile::DefineUndefinedLabels(
 
     for (uint32_t i = 0; i < text_section.sh_size / 4; i++) {
         file.read(reinterpret_cast<char*>(&instruction_num), 4);
-        if(!file.good()){
+        if (!file.good()) {
             return std::unexpected("invalid elf file. not enough instructions");
         }
         auto target = GetLabelAddressIfNX(
@@ -156,11 +155,11 @@ std::expected<void, std::string> ElfFile::ReadInstructions(
 
     for (uint32_t i = 0; i < text_section.sh_size / 4; i++) {
         file.read(reinterpret_cast<char*>(&instruction_num), 4);
-        if(!file.good()){
+        if (!file.good()) {
             return std::unexpected("invalid elf file. not enough instructions");
         }
         Instruction ready_instruction = Instruction{
-            text_section.sh_addr + 4 * i,
+            text_section.sh_addr + 4 * i, instruction_num,
             ParseInstructionInt32(instruction_num, text_section.sh_addr + 4 * i,
                                   labels_)};
         instructions_.push_back(ready_instruction);
@@ -170,6 +169,10 @@ std::expected<void, std::string> ElfFile::ReadInstructions(
 }
 
 std::expected<void, std::string> ElfFile::ReadFile() {
+    if (read_) {
+        return {};
+    }
+
     std::ifstream file;
     file.open(path_, std::ios::binary);
     if (!file.is_open()) {
@@ -205,5 +208,16 @@ std::expected<void, std::string> ElfFile::ReadFile() {
     res = ReadInstructions(file);
     PROPAGATE_EXPECTED(res);
 
+    read_ = true;
     return {};
+}
+
+std::expected<std::vector<Instruction>, std::string> ElfFile::GetInstructions()
+    const {
+    return instructions_;
+}
+
+std::expected<std::unordered_map<uint32_t, std::string>, std::string>
+ElfFile::GetLabels() const {
+    return labels_;
 }
