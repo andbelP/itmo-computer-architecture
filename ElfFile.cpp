@@ -71,13 +71,6 @@ std::string ParseSymbolSectionIndex(std::uint16_t st_shndx) {
     return std::to_string(st_shndx);
 }
 
-std::string ParseSymbolName(const ElfSymbol& symbol,
-                            const std::vector<char>& symtab_names_bytes) {
-    std::size_t pos = symbol.st_name;
-
-    return std::string(symtab_names_bytes.data() + pos);
-}
-
 SymbolInDetails ParseSymbolDetails(
     const ElfSymbol& symbol, std::uint32_t index,
     const std::vector<char>& symtab_names_bytes) {
