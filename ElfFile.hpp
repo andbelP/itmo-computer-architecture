@@ -11,6 +11,7 @@
 
 
 
+
 class ElfFile{
 
     std::filesystem::path path_;
@@ -21,6 +22,8 @@ class ElfFile{
     std::vector<Instruction> instructions_;
 
     ElfHeader32 header_;
+
+    std::vector<SymbolInDetails> full_symbols;
 
     std::vector<ElfSectionHeader32> section_headers_;
 
@@ -47,6 +50,7 @@ public:
 
     std::expected<std::vector<Instruction>, std::string> GetInstructions() const;
     std::expected<std::unordered_map<uint32_t, std::string>, std::string> GetLabels() const;
+    std::expected<std::vector<SymbolInDetails>, std::string> GetSymbolsInDetails() const;
 
 
 };

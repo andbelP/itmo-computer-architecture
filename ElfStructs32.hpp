@@ -39,3 +39,14 @@ struct ElfSymbol {
     uint8_t st_other;
     uint16_t st_shndx;
 };
+
+struct SymbolInDetails{
+    std::uint32_t index;
+    std::uint32_t value;
+    std::uint32_t size;
+    std::string type;
+    std::string bind;
+    std::string vis;
+    std::string sect_index;
+    std::string name;
+};

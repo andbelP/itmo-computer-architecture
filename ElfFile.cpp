@@ -6,6 +6,94 @@
 #include "InstructionParsing.hpp"
 #include "PropagateExpected.hpp"
 
+namespace {
+
+std::string ParseSymbolType(std::uint8_t st_info) {
+    std::uint8_t symbol_type = st_info & 0xF;
+    switch (symbol_type) {
+        case 0:
+            return "NOTYPE";
+        case 1:
+            return "OBJECT";
+        case 2:
+            return "FUNC";
+        case 3:
+            return "SECTION";
+        case 4:
+            return "FILE";
+        case 5:
+            return "COMMON";
+        case 6:
+            return "TLS";
+        default:
+            return "UNDEFINED";
+    }
+}
+
+std::string ParseSymbolBind(std::uint8_t st_info) {
+    switch (st_info >> 4) {
+        case 0:
+            return "LOCAL";
+        case 1:
+            return "GLOBAL";
+        case 2:
+            return "WEAK";
+        default:
+            return "UNDEFINED";
+    }       
+}
+
+std::string ParseSymbolVisibility(std::uint8_t st_other) {
+    switch (st_other & 0b11) {
+        case 0:
+            return "DEFAULT";
+        case 1:
+            return "INTERNAL";
+        case 2:
+            return "HIDDEN";
+        case 3:
+            return "PROTECTED";
+        default:
+            return "UNDEFINED";
+    }
+}
+
+std::string ParseSymbolSectionIndex(std::uint16_t st_shndx) {
+    if (st_shndx == 0) {
+        return "UNDEF";
+    }
+    if (st_shndx == 0xfff1) {
+        return "ABS";
+    }
+    if (st_shndx == 0xfff2) {
+        return "COMMON";
+    }
+    return std::to_string(st_shndx);
+}
+
+std::string ParseSymbolName(const ElfSymbol& symbol,
+                            const std::vector<char>& symtab_names_bytes) {
+    std::size_t pos = symbol.st_name;
+
+    return std::string(symtab_names_bytes.data() + pos);
+}
+
+SymbolInDetails ParseSymbolDetails(
+    const ElfSymbol& symbol, std::uint32_t index,
+    const std::vector<char>& symtab_names_bytes) {
+    return SymbolInDetails{
+        index,
+        symbol.st_value,
+        symbol.st_size,
+        ParseSymbolType(symbol.st_info),
+        ParseSymbolBind(symbol.st_info),
+        ParseSymbolVisibility(symbol.st_other),
+        ParseSymbolSectionIndex(symbol.st_shndx),
+        std::string(symtab_names_bytes.data() + symbol.st_name)};
+}
+
+}  // namespace
+
 std::expected<void, std::string> ElfFile::ReadHeader(std::ifstream& file) {
     file.seekg(0);
 
@@ -113,6 +201,8 @@ std::expected<void, std::string> ElfFile::ReadLabels(std::ifstream& file) {
 
             labels_[symbols[i].st_value] = symb_name;
         }
+        full_symbols.push_back(
+            ParseSymbolDetails(symbols[i], i, symtab_names_bytes));
     }
 
     return {};
@@ -220,4 +310,8 @@ std::expected<std::vector<Instruction>, std::string> ElfFile::GetInstructions()
 std::expected<std::unordered_map<uint32_t, std::string>, std::string>
 ElfFile::GetLabels() const {
     return labels_;
+}
+
+std::expected<std::vector<SymbolInDetails>, std::string> ElfFile::GetSymbolsInDetails() const{
+    return full_symbols;
 }
