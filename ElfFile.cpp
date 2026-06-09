@@ -40,7 +40,7 @@ std::string ParseSymbolBind(std::uint8_t st_info) {
             return "WEAK";
         default:
             return "UNDEFINED";
-    }       
+    }
 }
 
 std::string ParseSymbolVisibility(std::uint8_t st_other) {
@@ -295,16 +295,14 @@ std::expected<void, std::string> ElfFile::ReadFile() {
     return {};
 }
 
-std::expected<std::vector<Instruction>, std::string> ElfFile::GetInstructions()
-    const {
+std::vector<Instruction> ElfFile::GetInstructions() const {
     return instructions_;
 }
 
-std::expected<std::unordered_map<uint32_t, std::string>, std::string>
-ElfFile::GetLabels() const {
+std::unordered_map<uint32_t, std::string> ElfFile::GetLabels() const {
     return labels_;
 }
 
-std::expected<std::vector<SymbolInDetails>, std::string> ElfFile::GetSymbolsInDetails() const{
+std::vector<SymbolInDetails> ElfFile::GetSymbolsInDetails() const {
     return full_symbols;
 }

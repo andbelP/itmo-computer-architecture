@@ -48,9 +48,9 @@ public:
 
     std::expected<void, std::string> ReadFile();
 
-    std::expected<std::vector<Instruction>, std::string> GetInstructions() const;
-    std::expected<std::unordered_map<uint32_t, std::string>, std::string> GetLabels() const;
-    std::expected<std::vector<SymbolInDetails>, std::string> GetSymbolsInDetails() const;
+    std::vector<Instruction> GetInstructions() const;
+    std::unordered_map<uint32_t, std::string> GetLabels() const;
+    std::vector<SymbolInDetails> GetSymbolsInDetails() const;
 
 
 };
