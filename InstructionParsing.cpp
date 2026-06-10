@@ -4,8 +4,14 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace {
+
+std::string ConcatenateLabelTarget(const std::string& label,
+                                   std::uint32_t target) {
+    return std::format("{} ; 0x{:x}", label, target);
+}
 
 int32_t SignExtend(uint32_t num, uint8_t cnt_bits) {
     int32_t res = num;
@@ -37,7 +43,7 @@ std::string ParseFenceMode(uint8_t mask) {
     return ans;
 }
 
-std::string ParseIType(std::uint32_t instruction) {
+std::vector<std::string> ParseIType(std::uint32_t instruction) {
     std::uint32_t orig_instruction = instruction;
     std::uint8_t opcode = instruction & ((1 << 7) - 1);
     instruction >>= 7;
@@ -58,66 +64,65 @@ std::string ParseIType(std::uint32_t instruction) {
         case 0b0000011: {
             switch (funct3) {
                 case 0b000:
-                    return "lb " + registers[rd] + ", " + std::to_string(imm) +
-                           "(" + registers[rs1] + ")";
-
+                    return {"lb", registers[rd], std::to_string(imm),
+                            registers[rs1]};
                 case 0b001:
-                    return "lh " + registers[rd] + ", " + std::to_string(imm) +
-                           "(" + registers[rs1] + ")";
+                    return {"lh", registers[rd], std::to_string(imm),
+                            registers[rs1]};
 
                 case 0b010:
-                    return "lw " + registers[rd] + ", " + std::to_string(imm) +
-                           "(" + registers[rs1] + ")";
+                    return {"lw", registers[rd], std::to_string(imm),
+                            registers[rs1]};
 
                 case 0b100:
-                    return "lbu " + registers[rd] + ", " + std::to_string(imm) +
-                           "(" + registers[rs1] + ")";
+                    return {"lbu", registers[rd], std::to_string(imm),
+                            registers[rs1]};
 
                 case 0b101:
-                    return "lhu " + registers[rd] + ", " + std::to_string(imm) +
-                           "(" + registers[rs1] + ")";
+                    return {"lhu", registers[rd], std::to_string(imm),
+                            registers[rs1]};
 
                 default:
-                    return "unknown_instruction";
+                    return {"unknown_instruction"};
             }
         }
 
         case 0b0010011: {
             switch (funct3) {
                 case 0b000:
-                    return "addi " + registers[rd] + ", " + registers[rs1] +
-                           ", " + std::to_string(imm);
+                    return {"addi", registers[rd], registers[rs1],
+                            std::to_string(imm)};
 
                 case 0b010:
-                    return "slti " + registers[rd] + ", " + registers[rs1] +
-                           ", " + std::to_string(imm);
+                    return {"slti", registers[rd], registers[rs1],
+                            std::to_string(imm)};
 
                 case 0b011:
-                    return "sltiu " + registers[rd] + ", " + registers[rs1] +
-                           ", " + std::to_string(imm);
+                    return {"sltiu", registers[rd], registers[rs1],
+                            std::to_string(imm)};
 
                 case 0b100:
-                    return "xori " + registers[rd] + ", " + registers[rs1] +
-                           ", " + std::to_string(imm);
+                    return {"xori", registers[rd], registers[rs1],
+                            std::to_string(imm)};
 
                 case 0b110:
-                    return "ori " + registers[rd] + ", " + registers[rs1] +
-                           ", " + std::to_string(imm);
+                    return {"ori", registers[rd], registers[rs1],
+                            std::to_string(imm)};
 
                 case 0b111:
-                    return "andi " + registers[rd] + ", " + registers[rs1] +
-                           ", " + std::to_string(imm);
+                    return {"andi", registers[rd], registers[rs1],
+                            std::to_string(imm)};
 
                 case 0b001: {
                     std::uint8_t uimm = imm_raw & ((1 << 5) - 1);
                     std::uint8_t funct7 = (imm_raw >> 5) & ((1 << 7) - 1);
 
                     if (funct7 != 0b0000000) {
-                        return "unknown_instruction";
+                        return {"unknown_instruction"};
                     }
 
-                    return "slli " + registers[rd] + ", " + registers[rs1] +
-                           ", " + std::to_string(uimm);
+                    return {"slli", registers[rd], registers[rs1],
+                            std::to_string(uimm)};
                 }
 
                 case 0b101: {
@@ -126,47 +131,46 @@ std::string ParseIType(std::uint32_t instruction) {
 
                     switch (funct7) {
                         case 0b0000000:
-                            return "srli " + registers[rd] + ", " +
-                                   registers[rs1] + ", " + std::to_string(uimm);
+                            return {"srli", registers[rd], registers[rs1],
+                                    std::to_string(uimm)};
 
                         case 0b0100000:
-                            return "srai " + registers[rd] + ", " +
-                                   registers[rs1] + ", " + std::to_string(uimm);
+                            return {"srai", registers[rd], registers[rs1],
+                                    std::to_string(uimm)};
 
                         default:
-                            return "unknown_instruction";
+                            return {"unknown_instruction"};
                     }
                 }
 
                 default:
-                    return "unknown_instruction";
+                    return {"unknown_instruction"};
             }
         }
 
         case 0b1100111: {
             if (funct3 != 0b000) {
-                return "unknown_instruction";
+                return {"unknown_instruction"};
             }
 
-            return "jalr " + registers[rd] + ", " + std::to_string(imm) + "(" +
-                   registers[rs1] + ")";
+            return {"jalr", registers[rd], std::to_string(imm), registers[rs1]};
         }
 
         case 0b1110011: {
             if (funct3 != 0 || rd != 0 || rs1 != 0) {
-                return "unknown_instruction";
+                return {"unknown_instruction"};
             }
             if (imm_raw == 0) {
-                return "ecall";
+                return {"ecall"};
             } else if (imm_raw == 1) {
-                return "ebreak";
+                return {"ebreak"};
             }
-            return "unknown_instruction";
+            return {"unknown_instruction"};
         }
 
         case 0b0001111: {
             if (funct3 != 0) {
-                return "unknown_instruction";
+                return {"unknown_instruction"};
             }
             uint32_t pred = (orig_instruction >> 24) & ((1 << 4) - 1);
             uint32_t succ = (orig_instruction >> 20) & ((1 << 4) - 1);
@@ -174,19 +178,18 @@ std::string ParseIType(std::uint32_t instruction) {
             uint32_t fm = (orig_instruction >> 28) & 0b1111;
 
             if (fm == 0b1000 && pred == 0b0011 && succ == 0b0011) {
-                return "fence.tso";
+                return {"fence.tso"};
             }
 
-            return "fence " + ParseFenceMode(pred) + ", " +
-                   ParseFenceMode(succ);
+            return {"fence", ParseFenceMode(pred), ParseFenceMode(succ)};
         }
 
         default:
-            return "unknown_instruction";
+            return {"unknown_instruction"};
     }
 }
 
-std::string ParseRType(std::uint32_t instruction) {
+std::vector<std::string> ParseRType(std::uint32_t instruction) {
     std::uint8_t opcode = instruction & ((1 << 7) - 1);
     instruction >>= 7;
 
@@ -205,106 +208,106 @@ std::string ParseRType(std::uint32_t instruction) {
     std::uint8_t funct7 = instruction & ((1 << 7) - 1);
 
     if (opcode != 0b0110011) {
-        return "unknown_instruction";
+        return {"unknown_instruction"};
     }
 
     switch (funct7) {
         case 0b0000000: {
             switch (funct3) {
                 case 0b000:
-                    return "add " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"add", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b001:
-                    return "sll " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"sll", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b010:
-                    return "slt " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"slt", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b011:
-                    return "sltu " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"sltu", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b100:
-                    return "xor " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"xor", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b101:
-                    return "srl " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"srl", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b110:
-                    return "or " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"or", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b111:
-                    return "and " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"and", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 default:
-                    return "unknown_instruction";
+                    return {"unknown_instruction"};
             }
         }
         case 0b0100000: {
             switch (funct3) {
                 case 0b000:
-                    return "sub " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"sub", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b101:
-                    return "sra " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"sra", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 default:
-                    return "unknown_instruction";
+                    return {"unknown_instruction"};
             }
         }
         case 0b01: {
             switch (funct3) {
                 case 0b000:
-                    return "mul " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"mul", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b001:
-                    return "mulh " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"mulh", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b010:
-                    return "mulhsu " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"mulhsu", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b011:
-                    return "mulhu " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"mulhu", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b100:
-                    return "div " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"div", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b101:
-                    return "divu " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"divu", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b110:
-                    return "rem " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"rem", registers[rd], registers[rs1],
+                            registers[rs2]};
 
                 case 0b111:
-                    return "remu " + registers[rd] + ", " + registers[rs1] +
-                           ", " + registers[rs2];
+                    return {"remu", registers[rd], registers[rs1],
+                            registers[rs2]};
                 default:
-                    return "unknown_instruction";
+                    return {"unknown_instruction"};
             }
         }
 
         default:
-            return "unknown_instruction";
+            return {"unknown_instruction"};
     }
 }
 
-std::string ParseSType(std::uint32_t instruction) {
+std::vector<std::string> ParseSType(std::uint32_t instruction) {
     std::uint8_t opcode = instruction & ((1 << 7) - 1);
     instruction >>= 7;
 
@@ -326,32 +329,29 @@ std::string ParseSType(std::uint32_t instruction) {
     std::int32_t imm = SignExtend(imm_raw, 12);
 
     if (opcode != 0b0100011) {
-        return "unknown_instruction";
+        return {"unknown_instruction"};
     }
 
     switch (funct3) {
         case 0b000: {
-            return "sb " + registers[rs2] + ", " + std::to_string(imm) + "(" +
-                   registers[rs1] + ")";
+            return {"sb", registers[rs2], std::to_string(imm), registers[rs1]};
         }
 
         case 0b001: {
-            return "sh " + registers[rs2] + ", " + std::to_string(imm) + "(" +
-                   registers[rs1] + ")";
+            return {"sh", registers[rs2], std::to_string(imm), registers[rs1]};
         }
 
         case 0b010: {
-            return "sw " + registers[rs2] + ", " + std::to_string(imm) + "(" +
-                   registers[rs1] + ")";
+            return {"sw", registers[rs2], std::to_string(imm), registers[rs1]};
         }
 
         default: {
-            return "unknown_instruction";
+            return {"unknown_instruction"};
         }
     }
 }
 
-std::string ParseBType(
+std::vector<std::string> ParseBType(
     std::uint32_t instruction, std::uint32_t address,
     const std::unordered_map<uint32_t, std::string>& labels) {
     std::uint32_t original_instruction = instruction;
@@ -386,7 +386,7 @@ std::string ParseBType(
     std::uint32_t target = address + imm;
 
     if (opcode != 0b1100011) {
-        return "unknown_instruction";
+        return {"unknown_instruction"};
     }
 
     std::string label;
@@ -395,47 +395,47 @@ std::string ParseBType(
     if (it != labels.end()) {
         label = it->second;
     } else {
-        return "unknown_instruction";
+        return {"unknown_instruction"};
     }
 
     switch (funct3) {
         case 0b000: {
-            return "beq " + registers[rs1] + ", " + registers[rs2] + ", " +
-                   label;
+            return {"beq", registers[rs1], registers[rs2],
+                    ConcatenateLabelTarget(label, target)};
         }
 
         case 0b001: {
-            return "bne " + registers[rs1] + ", " + registers[rs2] + ", " +
-                   label;
+            return {"bne", registers[rs1], registers[rs2],
+                    ConcatenateLabelTarget(label, target)};
         }
 
         case 0b100: {
-            return "blt " + registers[rs1] + ", " + registers[rs2] + ", " +
-                   label;
+            return {"blt", registers[rs1], registers[rs2],
+                    ConcatenateLabelTarget(label, target)};
         }
 
         case 0b101: {
-            return "bge " + registers[rs1] + ", " + registers[rs2] + ", " +
-                   label;
+            return {"bge", registers[rs1], registers[rs2],
+                    ConcatenateLabelTarget(label, target)};
         }
 
         case 0b110: {
-            return "bltu " + registers[rs1] + ", " + registers[rs2] + ", " +
-                   label;
+            return {"bltu", registers[rs1], registers[rs2],
+                    ConcatenateLabelTarget(label, target)};
         }
 
         case 0b111: {
-            return "bgeu " + registers[rs1] + ", " + registers[rs2] + ", " +
-                   label;
+            return {"bgeu", registers[rs1], registers[rs2],
+                    ConcatenateLabelTarget(label, target)};
         }
 
         default: {
-            return "unknown_instruction";
+            return {"unknown_instruction"};
         }
     }
 }
 
-std::string ParseUType(std::uint32_t instruction) {
+std::vector<std::string> ParseUType(std::uint32_t instruction) {
     std::uint8_t opcode = instruction & ((1 << 7) - 1);
     instruction >>= 7;
 
@@ -446,20 +446,20 @@ std::string ParseUType(std::uint32_t instruction) {
 
     switch (opcode) {
         case 0b0110111: {
-            return "lui " + registers[rd] + ", " + std::to_string(imm);
+            return {"lui", registers[rd], std::to_string(imm)};
         }
 
         case 0b0010111: {
-            return "auipc " + registers[rd] + ", " + std::to_string(imm);
+            return {"auipc", registers[rd], std::to_string(imm)};
         }
 
         default: {
-            return "unknown_instruction";
+            return {"unknown_instruction"};
         }
     }
 }
 
-std::string ParseJType(
+std::vector<std::string> ParseJType(
     std::uint32_t instruction, std::uint32_t address,
     const std::unordered_map<uint32_t, std::string>& labels) {
     std::uint8_t opcode = instruction & ((1 << 7) - 1);
@@ -487,17 +487,17 @@ std::string ParseJType(
     std::uint32_t target = address + imm;
 
     if (opcode != 0b1101111) {
-        return "unknown_instruction";
+        return {"unknown_instruction"};
     }
 
     auto it = labels.find(target);
     if (it == labels.end()) {
-        return "unknown_instruction";
+        return {"unknown_instruction"};
     }
 
     std::string label = it->second;
 
-    return "jal " + registers[rd] + ", " + label;
+    return {"jal", registers[rd], ConcatenateLabelTarget(label, target)};
 }
 
 std::optional<std::uint32_t> GetLabelAddressBType(
@@ -587,7 +587,7 @@ std::optional<std::uint32_t> GetLabelAddressJType(
 
 }  // namespace
 
-std::string ParseInstructionInt32(
+std::vector<std::string> ParseInstructionInt32(
     std::uint32_t instruction, std::uint32_t address,
     const std::unordered_map<uint32_t, std::string>& labels) {
     std::uint8_t opcode = instruction & ((1 << 7) - 1);
@@ -616,7 +616,7 @@ std::string ParseInstructionInt32(
             return ParseJType(instruction, address, labels);
         }
         default: {
-            return "unknown_instruction";
+            return {"unknown_instruction"};
         }
     }
 }
