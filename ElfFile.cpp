@@ -187,11 +187,14 @@ std::expected<void, std::string> ElfFile::ReadLabels(std::ifstream& file) {
         section_headers_[section_header_indexes_[".text"]];
 
     for (int i = 0; i < symbols.size(); i++) {
-        if (symbols[i].st_value >= text_section.sh_addr &&
-            symbols[i].st_value < text_section.sh_addr + text_section.sh_size) {
+        if (section_header_indexes_[".text"] == symbols[i].st_shndx) {
             std::string symb_name =
                 symtab_names_bytes.data() + symbols[i].st_name;
-
+            if (symb_name.empty() || symb_name[0] == '$') {
+                full_symbols.push_back(
+                    ParseSymbolDetails(symbols[i], i, symtab_names_bytes));
+                continue;
+            }
             labels_[symbols[i].st_value] = symb_name;
         }
         full_symbols.push_back(
