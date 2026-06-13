@@ -183,9 +183,6 @@ std::expected<void, std::string> ElfFile::ReadLabels(std::ifstream& file) {
         return std::unexpected("cant read symtab names");
     }
 
-    ElfSectionHeader32& text_section =
-        section_headers_[section_header_indexes_[".text"]];
-
     for (int i = 0; i < symbols.size(); i++) {
         if (section_header_indexes_[".text"] == symbols[i].st_shndx) {
             std::string symb_name =
