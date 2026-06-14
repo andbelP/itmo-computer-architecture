@@ -15,29 +15,29 @@ std::string PrepareInstruction(const Instruction& instruction) {
     auto args = instruction.args;
 
     if (args.size() == 1) {
-        return std::format("   {:05x}:\t{:08x}\t{:<9}\n", instruction.address,
+        return std::format("   {:05x}:\t{:08x}\t{:>7}\n", instruction.address,
                            instruction.raw_instr, args[0]);
     }
 
     if (args.size() == 4 && (LoadStoreJalr(args[0]))) {
-        return std::format("   {:05x}:\t{:08x}\t{:<9}\t{}, {}({})\n",
+        return std::format("   {:05x}:\t{:08x}\t{:>7}\t{}, {}({})\n",
                            instruction.address, instruction.raw_instr, args[0],
                            args[1], args[2], args[3]);
     }
 
     if (args.size() == 3) {
-        return std::format("   {:05x}:\t{:08x}\t{:<9}\t{}, {}\n",
+        return std::format("   {:05x}:\t{:08x}\t{:>7}\t{}, {}\n",
                            instruction.address, instruction.raw_instr, args[0],
                            args[1], args[2]);
     }
 
     if (args.size() == 4) {
-        return std::format("   {:05x}:\t{:08x}\t{:<9}\t{}, {}, {}\n",
+        return std::format("   {:05x}:\t{:08x}\t{:>7}\t{}, {}, {}\n",
                            instruction.address, instruction.raw_instr, args[0],
                            args[1], args[2], args[3]);
     }
 
-    return std::format("   {:05x}:\t{:08x}\t{:<9}\n", instruction.address,
+    return std::format("   {:05x}:\t{:08x}\t{:>7}\n", instruction.address,
                        instruction.raw_instr, "unknown_instruction");
 }
 
