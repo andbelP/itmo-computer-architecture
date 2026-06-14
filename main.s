@@ -54,7 +54,7 @@ main:
     jal ra, label1
     jal ra, .L5
 
-    fence
+    fence iorw, iorw
     fence.tso
     ecall
     ebreak
@@ -68,3 +68,5 @@ label1:
     addi t0, zero, 52
     jalr zero, 0(ra)
     
+
+# компилировать riscv32-linux-gnu-as main.s -o main.elf -mno-relax (последний флаг нужен чтобы .L5 не попал в symtab)
