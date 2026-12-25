@@ -1,0 +1,14 @@
+name: Logisim Autotests
+run-name: Testing ${{ github.repository }} by @${{ github.actor }}
+
+on:
+  create:
+  workflow_dispatch: 
+
+jobs:
+  run-tests:
+    with:
+      student_url: ${{ github.repository }}
+      student_ref: ${{ github.sha }}
+    uses: skkv-se-comp-arch/private-tools-26/.github/workflows/logisim.yml@main
+    secrets: inherit
